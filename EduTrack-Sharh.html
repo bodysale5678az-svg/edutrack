@@ -1,0 +1,1177 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>EduTrack — شرح المشروع كامل بالبلدي</title>
+<style>
+  /* ═════ نفس مقاس الورق والفراغات ═════ */
+  @page { size: A4; margin: 17mm 15mm 17mm 15mm; }
+
+  :root {
+    --ink:      #1F2937;   /* النص الأساسي */
+    --soft:     #F3F4F6;   /* خلفية رمادية */
+    --line:     #E5E7EB;   /* الحدود */
+    --blue:     #1D4ED8;   /* أزرق العناوين */
+    --navy:     #1E3A8A;   /* أزرق غامق */
+    --sky:      #3B82F6;   /* أزرق فاتح */
+    --notebg:   #EFF6FF;   /* خلفية الملاحظة */
+    --warnbg:   #FFFBEB;   /* خلفية التحذير */
+    --warnink:  #B45309;   /* نص التحذير */
+    --badbg:    #FEF2F2;   /* خلفية الخطر */
+    --badink:   #B91C1C;   /* نص الخطر */
+    --okink:    #047857;
+    --okbg:     #F0FDF4;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: 13.33pt;          /* المقاس الأساسي في القديم */
+    line-height: 1.75;
+    color: var(--ink);
+    direction: rtl;
+    text-align: right;
+    background: #fff;
+  }
+
+  /* ═════ الغلاف ═════ */
+  .cover {
+    page-break-after: always;
+    min-height: 246mm;
+    display: flex; flex-direction: column; justify-content: center;
+    text-align: center;
+  }
+  .cover .mark {
+    width: 84px; height: 84px; margin: 0 auto 22px;
+    background: var(--navy); color: #fff;
+    border-radius: 18px; font-size: 28pt; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cover h1 { font-size: 40pt; margin: 0 0 6px; font-weight: 700; color: var(--navy); }
+  .cover h1 span { color: var(--blue); }
+  .cover .sub { font-size: 22.66pt; color: var(--ink); font-weight: 400; margin: 0 0 24px; }
+  .cover .lead {
+    font-size: 15.33pt; color: #4B5563;
+    max-width: 130mm; margin: 0 auto 26px; line-height: 1.9;
+  }
+  .cover .box {
+    display: inline-block; text-align: right; min-width: 120mm;
+    background: var(--soft); border: 2px solid var(--line);
+    border-radius: 10px; padding: 16px 20px;
+  }
+  .cover .box div { font-size: 13.33pt; padding: 3px 0; color: #4B5563; }
+  .cover .box strong { color: var(--ink); }
+  .cover .date { margin-top: 22px; font-size: 13.33pt; color: #6B7280; }
+
+  /* ═════ العناوين ═════ */
+  h2 {
+    font-size: 22.66pt; font-weight: 700; color: var(--navy);
+    margin: 0 0 12px; padding-bottom: 8px;
+    border-bottom: 3px solid var(--blue);
+    page-break-before: always; page-break-after: avoid;
+  }
+  h2.first { page-break-before: auto; }
+
+  h3 {
+    font-size: 18pt; font-weight: 700; color: var(--blue);
+    margin: 18px 0 8px; page-break-after: avoid;
+  }
+
+  h4 {
+    font-size: 15.33pt; font-weight: 600; color: var(--ink);
+    margin: 14px 0 6px; page-break-after: avoid;
+  }
+
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 9px; padding-inline-start: 22px; }
+  li { margin-bottom: 3px; }
+  strong { font-weight: 700; color: #111827; }
+
+  /* ═════ الجداول ═════ */
+  table {
+    width: 100%; border-collapse: collapse; margin: 9px 0 14px;
+    font-size: 13.33pt; page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; }
+  thead th {
+    background: var(--soft); color: var(--navy); font-weight: 700;
+    text-align: right; padding: 7px 9px;
+    border: 1px solid var(--line);
+  }
+  tbody td {
+    padding: 6px 9px; border: 1px solid var(--line); vertical-align: top;
+  }
+  td.c, th.c { text-align: center; }
+  td.yes { color: var(--okink); font-weight: 700; text-align: center; }
+  td.no  { color: var(--badink); font-weight: 700; text-align: center; }
+
+  /* ═════ الكود ═════ */
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12pt; direction: ltr; unicode-bidi: embed;
+    background: var(--soft); color: var(--navy);
+    padding: 1px 5px; border-radius: 3px;
+  }
+  pre {
+    direction: ltr; text-align: left;
+    background: var(--soft); border: 1px solid var(--line);
+    border-inline-start: 4px solid var(--blue);
+    border-radius: 6px; padding: 10px 14px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14.66pt; line-height: 1.5;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    margin: 9px 0 13px; page-break-inside: avoid;
+    color: #111827;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* ═════ الصناديق ═════ */
+  .note, .warn, .bad, .why {
+    border-radius: 6px; padding: 9px 13px; margin: 10px 0;
+    font-size: 13.33pt; page-break-inside: avoid;
+    border: 1px solid transparent;
+  }
+  .note { background: var(--notebg); border-color: #BFDBFE; border-inline-start: 4px solid var(--sky); }
+  .warn { background: var(--warnbg); border-color: #FDE68A; border-inline-start: 4px solid #F59E0B; color: var(--warnink); }
+  .bad  { background: var(--badbg);  border-color: #FECACA; border-inline-start: 4px solid #DC2626; color: var(--badink); }
+  .why  { background: var(--okbg);   border-color: #BBF7D0; border-inline-start: 4px solid #16A34A; color: var(--okink); }
+  .note strong, .warn strong, .bad strong, .why strong { color: inherit; }
+
+  /* ═════ الشجرة ═════ */
+  .tree {
+    direction: ltr; text-align: left;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12pt; line-height: 1.65;
+    background: var(--soft); border: 1px solid var(--line);
+    border-radius: 6px; padding: 11px 14px;
+    margin: 9px 0 13px; white-space: pre; page-break-inside: avoid;
+    color: #111827;
+  }
+
+  /* ═════ مخطط الخطوات ═════ */
+  .flow {
+    background: var(--soft); border: 1px solid var(--line);
+    border-radius: 6px; padding: 11px 15px; margin: 10px 0;
+    font-size: 13.33pt; line-height: 1.85; page-break-inside: avoid;
+  }
+  .arrow { color: var(--blue); text-align: center; display: block; line-height: 1; font-size: 12pt; }
+
+  /* ═════ أسئلة المناقشة ═════ */
+  .qa { margin: 11px 0; page-break-inside: avoid; }
+  .qa .q {
+    font-weight: 700; font-size: 15.33pt; color: var(--navy);
+    background: var(--soft); border: 1px solid var(--line);
+    border-bottom: 2px solid var(--blue);
+    border-radius: 6px 6px 0 0; padding: 7px 12px;
+  }
+  .qa .a {
+    background: #fff; border: 1px solid var(--line); border-top: none;
+    border-radius: 0 0 6px 6px; padding: 9px 13px; font-size: 13.33pt;
+  }
+
+  hr { border: none; border-top: 1px solid var(--line); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ الغلاف ══════════════ -->
+<div class="cover">
+  <div class="mark">ET</div>
+  <h1>Edu<span>Track</span></h1>
+  <p class="sub">منصة تعليمية للشرح الكامل بالبلد</p>
+
+  <p class="lead">
+    كل ملف بيعمل إيه، كل سطر ليه هو ده،
+    وليه مش بنستخدم البديل — مع الأخطاء اللي واجهتنا وحلّيناها.
+  </p>
+
+  <div class="box">
+    <div><strong>التقنيات:</strong> ASP.NET Core MVC 10 &middot; EF Core 10 &middot; SQL Server 2025</div>
+    <div><strong>المصادقة:</strong> ASP.NET Core Identity — 3 أدوار</div>
+    <div><strong>الاستضافة:</strong> MonsterASP.NET — DZ-1</div>
+    <div><strong>الرابط:</strong> saleh.runasp.net</div>
+  </div>
+
+  <p class="date">نسخة ل نوفمبر 2026</p>
+</div>
+
+<!-- ══════════════ 1 ══════════════ -->
+<h2 class="first">1 · فهرس المحتوى</h2>
+
+<table>
+  <thead><tr><th style="width:8%" class="c">#</th><th style="width:52%">الصفحة</th><th>فكرتها في سطر</th></tr></thead>
+  <tbody>
+    <tr><td class="c">2</td><td>المشروع بيعمل إيه أصلاً</td><td>الفكرة كاملة في صفحة واحدة</td></tr>
+    <tr><td class="c">3</td><td>المشكلة الأصلية اللي بيحلها</td><td>ليه محتاجين نظام مش Excel</td></tr>
+    <tr><td class="c">4</td><td>MVC — الفكرة قبل أي كود</td><td>الرحلة من ضغطة الزرار لحد البيانات</td></tr>
+    <tr><td class="c">5</td><td>ليه MVC مش حاجة تانية</td><td>مقارنة مع Razor Pages و Web API</td></tr>
+    <tr><td class="c">6</td><td>الحزم (Packages) وليه كل واحدة</td><td>كل حزمة ليها سبب وبديل رفضناه</td></tr>
+    <tr><td class="c">7</td><td>قلب Program.cs سطر بسطر</td><td>أول 30 سطر في المشروع</td></tr>
+    <tr><td class="c">8</td><td>Services — Scoped وSingleton وTransient</td><td>ليه Scope بيفرق</td></tr>
+    <tr><td class="c">9</td><td>Identity — نظام الدخول</td><td>ليه مش كتبناه بإيدينا</td></tr>
+    <tr><td class="c">10</td><td>الـ Middleware بالترتيب</td><td>ليه الترتيب لو اتغير بيكسر كل حاجة</td></tr>
+    <tr><td class="c">11</td><td>الموديلات — طبقة البيانات</td><td>كل جدول وعلاقاته</td></tr>
+    <tr><td class="c">12</td><td>قواعد الحذف في الداتابيز</td><td>Restrict &middot; Cascade &middot; SetNull</td></tr>
+    <tr><td class="c">13</td><td>Migrations — تاريخ الداتابيز</td><td>ليه المولّد مش بنعدّله</td></tr>
+    <tr><td class="c">14</td><td>الـ Controllers — منطق كل شاشة</td><td>كل action وليه محمي بكذا</td></tr>
+    <tr><td class="c">15</td><td>ViewModels — ليه مش بنبعت الـ Model</td><td>الفرق اللي بيحمي المشروع</td></tr>
+    <tr><td class="c">16</td><td>الـ Views — طبقة العرض</td><td>Layout وPartials وTag Helpers</td></tr>
+    <tr><td class="c">17</td><td>حماية الملفات المرفوعة</td><td>امتداد + حجم + بصمة بايتات</td></tr>
+    <tr><td class="c">18</td><td>الحماية — كل هجوم وردّنا عليه</td><td>CSRF &middot; XSS &middot; SQL Injection</td></tr>
+    <tr><td class="c">19</td><td>الأخطاء اللي واجهتنا وحلّيناها</td><td>الأهم — للمناقشة</td></tr>
+    <tr><td class="c">20</td><td>أسئلة ممكن تتسأ في المناقشة</td><td>وجواب كل سؤال</td></tr>
+    <tr><td class="c">21</td><td>الملخص والجداول النهائية</td><td>كل الأرقام في صفحة</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════ 2 ══════════════ -->
+<h2>2 · المشروع بيعمل إيه أصلاً</h2>
+
+<p>
+<strong>EduTrack</strong> منصة تعليمية بتخلّي أكاديمية تدير كل حاجة من مكان واحد.
+تخيل أكاديمية فيها أقسام، وكل قسم فيه محاضرين، وكل محاضر بيدّي كورسات،
+وكل كورس فيه طلاب بيسلّموا واجبات والمحاضر بيصحّحها.
+</p>
+
+<h3>الأدوار الثلاثة</h3>
+
+<table>
+  <thead><tr><th style="width:18%">الدور</th><th style="width:20%">بيدخل يعمل إيه</th><th>صلاحياته</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Admin</strong><br>المدير</td>
+      <td>كل حاجة</td>
+      <td>الأقسام &middot; المحاضرين &middot; الكورسات &middot; الطلاب &middot; التسجيلات &middot; المستخدمين &middot; كلمات السر</td>
+    </tr>
+    <tr>
+      <td><strong>Instructor</strong><br>المحاضر</td>
+      <td>كورساته بس</td>
+      <td>يشوف كورساته &middot; ينشئ واجب &middot; يرفع ملف شرح PDF &middot; يصحّح ويحط درجة وتعليق</td>
+    </tr>
+    <tr>
+      <td><strong>Student</strong><br>الطالب</td>
+      <td>كورساته</td>
+      <td>يشوف الواجبات &middot; يرفع حل &middot; يشوف درجته والتعليق &middot; يعدّل بياناته</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>الحكاية كاملة — من أوله لآخره</h3>
+
+<div class="flow">
+  <div>1. المدير بيعمل <strong>قسم</strong> — مثال: «تطوير الويب»</div>
+  <span class="arrow">▼</span>
+  <div>2. المدير بيضيف <strong>محاضر</strong> ويختار القسم — النظام بيعمله <strong>حساب دخول</strong> كمان</div>
+  <span class="arrow">▼</span>
+  <div>3. المدير بيعمل <strong>كورس</strong> ويختار المحاضر المسؤول + صورة غلاف</div>
+  <span class="arrow">▼</span>
+  <div>4. طالب بيسجّل من صفحة «تسجيل طالب جديد» ويختار الكورس — ده <strong>التسجيل الأساسي</strong></div>
+  <span class="arrow">▼</span>
+  <div>5. المحاضر بينشئ <strong>واجب</strong>: عنوان + تفاصيل + ملف PDF + آخر موعد + الدرجة</div>
+  <span class="arrow">▼</span>
+  <div>6. الطالب بيفتح الواجب ويرفع <strong>حله</strong> (zip / rar / pdf) قبل آخر موعد</div>
+  <span class="arrow">▼</span>
+  <div>7. المحاضر بيفتح التسليم، يحط <strong>الدرجة</strong> والملاحظات</div>
+  <span class="arrow">▼</span>
+  <div>8. الطالب بيشوف درجته من صفحة «تسليماتي»</div>
+</div>
+
+<h3>الـ 7 جداول الأساسية</h3>
+
+<table>
+  <thead><tr><th style="width:22%">الجدول</th><th style="width:24%">بيمثّل</th><th>ليه موجود</th></tr></thead>
+  <tbody>
+    <tr><td><code>Departments</code></td><td>قسم</td><td>كل قسم بيلمّ شوية محاضرين تخصصهم قريب من بعض</td></tr>
+    <tr><td><code>Instructors</code></td><td>محاضر</td><td>مسؤول عن كورسات، وممكن يكون تابع لقسم أو لأ</td></tr>
+    <tr><td><code>Courses</code></td><td>كورس</td><td>مدته بالساعات، وله محاضر مسؤول وصورة غلاف</td></tr>
+    <tr><td><code>Students</code></td><td>طالب</td><td>بياناته + الكورس الأساسي اللي سجّل منه</td></tr>
+    <tr><td><code>Enrollments</code></td><td>تسجيل إضافي</td><td>الطالب ممكن يكون في أكتر من كورس</td></tr>
+    <tr><td><code>Assignments</code></td><td>واجب</td><td>تابع لكورس، له موعد نهائي ودرجة</td></tr>
+    <tr><td><code>Submissions</code></td><td>تسليم</td><td>الطالب رفع حل، والمحاضر حط درجة</td></tr>
+  </tbody>
+</table>
+
+<p>
+وفيه <strong>8 جداول Identity</strong> بتتولّد لوحدها:
+<code>AspNetUsers</code> &middot; <code>AspNetRoles</code> &middot; <code>AspNetUserRoles</code> &middot;
+<code>AspNetUserClaims</code> &middot; <code>AspNetUserLogins</code> &middot;
+<code>AspNetUserTokens</code> &middot; <code>AspNetRoleClaims</code>.
+<br><strong>الإجمالي: 15 جدول.</strong>
+</p>
+
+<!-- ══════════════ 3 ══════════════ -->
+<h2>3 · المشكلة الأصلية اللي بيحلها</h2>
+
+<div class="bad">
+  مين سجّل في أنهي كورس؟ مين سلّم ومين لأ؟ مين خد درجة؟ —
+  في ملفات Excel ورسايل واتساب، الحاجات بتضيع وبتتلخبط.
+</div>
+
+<p>
+بدل نظام أكاديمية بتمسك كل حاجة في ملفات،
+<strong>EduTrack</strong> بيحوّل الداتابيز لمنظمة — جهة بسيطة لكل حاجة —
+وكل حد بيدخل على الموقع بيشوف اللي يخصه هو بس.
+</p>
+
+<h3>مين بيستفيد إيه</h3>
+
+<table>
+  <thead><tr><th style="width:20%">الطرف</th><th style="width:40%">كان بيعمل إيه زمان</th><th>بقى بيعمل إيه دلوقتي</th></tr></thead>
+  <tbody>
+    <tr><td>المدير</td><td>يجمع كل حاجة من ملفات ورسايل</td><td>يشوف كل حاجة من مكان واحد</td></tr>
+    <tr><td>المحاضر</td><td>يستقبل الحلول على واتساب</td><td>يشتغل على كورساته، يشوف تسليمات، يصحّح</td></tr>
+    <tr><td>الطالب</td><td>يرفع على واتساب ومش عارف قبِل ولا لأ</td><td>يرفع، ويعرف الدرجة، ويشوف وضعه</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>الفرق الجوهري:</strong> النظام مش «موقع صفحة» — ده
+  <strong>لوحة تحكم</strong> فيها قواعد. مين يقدر يمسح إيه، مين يشوف إيه،
+  ومين يتسجل في أنهي كورس — كل ده مفروض على مستوى الكود والداتابيز،
+  مش على مستوى «خلّي بالك».
+</div>
+
+<!-- ══════════════ 4 ══════════════ -->
+<h2>4 · MVC — الفكرة قبل أي كود</h2>
+
+<p>قبل ما نفهم الموقع بيشتغل، لازم نفهم فكرة MVC نفسها، الفكرة بسيطة جدًا:</p>
+
+<table>
+  <thead><tr><th style="width:12%" class="c">الحرف</th><th style="width:22%">اسمها</th><th style="width:28%">ظهرها بالبلدي</th><th>بتعمل إيه</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c"><strong>M</strong></td><td>Model</td><td>شكل الداتا</td>
+      <td>الطالب عندنا له: اسم، ميل، تليفون</td>
+    </tr>
+    <tr>
+      <td class="c"><strong>V</strong></td><td>View</td><td>اللي المستخدم بيشوفه</td>
+      <td>الصفحة نفسها</td>
+    </tr>
+    <tr>
+      <td class="c"><strong>C</strong></td><td>Controller</td><td>العقل اللي بيستقبل الطلب</td>
+      <td>يجيب الداتابيز، يقرر، يرجّع View</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>الرحلة كاملة — لما تفتح صفحة كورس</h3>
+
+<div class="flow">
+  <div>1. تفتح <code>/Courses/Details/5</code> في المتصفح</div>
+  <span class="arrow">▼</span>
+  <div>2. الراوتينج بيحوّلها لـ <code>CoursesController</code> → action <code>Details(5)</code></div>
+  <span class="arrow">▼</span>
+  <div>3. الـ Controller يطلب من <code>AppDbContext</code> الكورس رقم 5</div>
+  <span class="arrow">▼</span>
+  <div>4. EF Core يبني <code>SELECT</code> ويجيب الداتا من SQL Server</div>
+  <span class="arrow">▼</span>
+  <div>5. الـ Controller يبعت الكورس للـ View</div>
+  <span class="arrow">▼</span>
+  <div>6. الـ View بتحوّل الداتا لـ HTML</div>
+  <span class="arrow">▼</span>
+  <div>7. الـ HTML يرجع للمتصفح</div>
+</div>
+
+<div class="note">
+  <strong>ليه MVC؟</strong> عشان كل طبقة معزولة. لو عايز تغيّر شكل الصفحة،
+  مش بتلمس الداتابيز. لو عايز تضيف عمود، مش بتلمس الشكل.
+</div>
+
+<!-- ══════════════ 5 ══════════════ -->
+<h2>5 · ليه MVC مش حاجة تانية</h2>
+
+<table>
+  <thead><tr><th style="width:20%">الطريقة</th><th style="width:30%">بتعمل إيه</th><th>ليه مش هي</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Razor Pages</strong></td>
+      <td>كل صفحة ملف واحد فيه HTML + C#</td>
+      <td>الصفحات بتترند على السيرفر والشغل بسيط، لكن لما المشروع يكبر الصفحات بتبقى مكرّرة وصعب تعمل منطق مشترك</td>
+    </tr>
+    <tr>
+      <td><strong>Web API + React</strong></td>
+      <td>Backend منفصل وواجهة JS</td>
+      <td>محتاج فريقين — واحد للـ API وواحد للـ UI، وتعقيد في التواصل — مش مناسب لمشروع تعليمي</td>
+    </tr>
+    <tr>
+      <td><strong>Web Forms</strong></td>
+      <td>تصميم قديم جدًا</td>
+      <td>مش مستخدم في .NET الحديث، وكل حاجة منه بقت ضد أفضل الممارسات</td>
+    </tr>
+    <tr>
+      <td><strong>MVC ✓</strong></td>
+      <td>فصل كامل: Model &middot; View &middot; Controller</td>
+      <td>معتدل في التعقيد، سهل تختبره، ومدعوم رسميًا</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="why">
+  <strong>القرار:</strong> MVC لأنه أسهل حاجة نقدر نشتغل عليها كفريق،
+  وكل مبرمج بيعرف يقراها، وكل ملفات المشروع مرتّبة.
+</div>
+
+<!-- ══════════════ 6 ══════════════ -->
+<h2>6 · الحزم (Packages) وليه كل واحدة</h2>
+
+<table>
+  <thead><tr><th style="width:30%">الحزمة</th><th style="width:12%">الإصدار</th><th style="width:22%">بتعمل إيه</th><th>ليه هي</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>EntityFrameworkCore.SqlServer</code></td><td>10.0.15</td>
+      <td>EF Core يكلّم SQL Server</td>
+      <td>بتخلي الكود يتكلم C# بدل SQL، ومعاها كل حاجة SQL Server محتاجها</td>
+    </tr>
+    <tr>
+      <td><code>EntityFrameworkCore.Design</code></td><td>10.0.15</td>
+      <td>أدوات الـ Migrations (وقت التطوير)</td>
+      <td>محتاجينها عشان <code>dotnet ef</code> يشتغل. مش بتطلع للسيرفر</td>
+    </tr>
+    <tr>
+      <td><code>EntityFrameworkCore.Tools</code></td><td>10.0.15</td>
+      <td>أوامر EF في Package Manager Console</td>
+      <td>عشان نضيف Migration من داخل Visual Studio</td>
+    </tr>
+    <tr>
+      <td><code>Identity.EntityFrameworkCore</code></td><td>10.0.15</td>
+      <td>Identity + EF مع بعض</td>
+      <td>بتخلي المستخدمين والأدوار متخزنين في نفس الداتابيز</td>
+    </tr>
+    <tr>
+      <td><code>System.Security.Cryptography.Pkcs</code></td><td>10.0.15</td>
+      <td>تشفير إضافي</td>
+      <td>ثغرة أمنية اتعملت في نسخة معينة — مثبّتين النسخة دي</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>لازم كل الحزم بنفس الإصدار (10.0.15).</strong>
+  لو نسخة مختلفة، ممكن مايشتغلوش مع بعض.
+</div>
+
+<!-- ══════════════ 7 ══════════════ -->
+<h2>7 · قلب Program.cs سطر بسطر</h2>
+
+<p>ده الملف اللي بيتنفذ لما التطبيق يقوم. خلينا نمشي عليه بالترتيب.</p>
+
+<h3>أول حاجة — تجهيز نص الاتصال</h3>
+
+<table>
+  <thead><tr><th style="width:34%">السطر</th><th style="width:28%">بيعمل إيه</th><th>ليه هو ده</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>GetConnectionString("DefaultConnection")</code></td>
+      <td>يجيب نص الاتصال</td>
+      <td>عشان نبدأ بالسلسلة اللي جاية من الإعدادات</td>
+    </tr>
+    <tr>
+      <td><code>EDUTRACK_DB_SERVER</code> … <code>EDUTRACK_DB_PASS</code></td>
+      <td>يجمّع السلسلة من متغيرات البيئة</td>
+      <td>على الاستضافة أسهل نتحكم في كل جزء لوحده</td>
+    </tr>
+    <tr>
+      <td><code>__not_configured__</code></td>
+      <td>اتصال وهمي كسقف أخير</td>
+      <td>عشان التطبيق يقوم ويرجع صفحة تشخيص — مش يقف تمامًا</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="why">
+  <strong>ليه مش نسيبها ترمي Exception؟</strong> لو التطبيق مافيش اتصال،
+  ممكن يقع من أول الـ Request ومش هتعرف ليه. كده بيفتح، والـ
+  <code>/health</code> هيقولك إيه المشكلة بالظبط.
+</div>
+
+<h3>DbContext — ربط الداتابيز</h3>
+
+<pre><code>builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt;
+    options.UseSqlServer(conn,
+        sql =&gt; sql.UseQuerySplittingBehavior(
+            QuerySplittingBehavior.SplitQuery)));</code></pre>
+
+<table>
+  <thead><tr><th style="width:36%">السطر</th><th>يعني إيه</th></tr></thead>
+  <tbody>
+    <tr><td><code>AddDbContext&lt;AppDbContext&gt;</code></td><td>كل طلب يفتح DbContext جديد ويفلقه</td></tr>
+    <tr><td><code>UseSqlServer</code></td><td>الـ provider اللي بيفهم SQL Server</td></tr>
+    <tr><td><code>SplitQuery</code></td><td>بدل ما يعمل JOIN واحد ضخم، يعمل استعلام لكل مجموعة</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>ليه SplitQuery؟</strong> تخيل كورس فيه 100 طالب، وكل طالب عنده 10 تسليمات.
+  استعلام واحد = 100 × 10 = <strong>1000 صف</strong> وممكن
+  <strong>Cartesian Explosion</strong>. SplitQuery يعمل استعلامات منفصلة
+  ويجمعها في الذاكرة — أبطأ شوية بس الداتا مش متضخمة.
+</div>
+
+<h3>Identity — إعدادات كلمة السر</h3>
+
+<pre><code>options.Password.RequiredLength = 6;
+options.Lockout.MaxFailedAccessAttempts = 5;
+options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+options.User.RequireUniqueEmail = true;</code></pre>
+
+<table>
+  <thead><tr><th style="width:44%">الإعداد</th><th>ليه</th></tr></thead>
+  <tbody>
+    <tr><td><code>RequiredLength = 6</code></td><td>قل قليلًا — مش عايزين حاجة أقل من كده يقدر يخمّنها</td></tr>
+    <tr><td><code>MaxFailedAccessAttempts = 5</code></td><td>قلق يجرّب 1000 باسو</td></tr>
+    <tr><td><code>Minutes(5)</code></td><td>قفل مؤقت — مش يطول فيتحوّل لتعطيل كامل</td></tr>
+    <tr><td><code>RequireUniqueEmail</code></td><td>ما ينفعش حد يعمل حسابين بنفس الإيميل</td></tr>
+  </tbody>
+</table>
+
+<h3>مفاتيح تشفير الكوكيز</h3>
+
+<pre><code>builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+    .SetApplicationName("EduTrack");</code></pre>
+
+<div class="bad">
+  <strong>المشكلة اللي حصلت:</strong> كل مرة التطبيق يعيد التشغيل، المفاتيح
+  تتولّد من جديد — يعني الكوكيز القديمة مش بتتفك — يعني
+  <strong>كل المستخدمين بيطردوا من الحساب</strong>.
+</div>
+
+<div class="why">
+  <strong>الحل:</strong> المفاتيح بقت تتخزن على القرص في <code>App_Data/keys</code>.
+  كده لما الموقع يعيد التشغيل، الكوكيز القديمة تفضل شغالة.
+</div>
+
+<!-- ══════════════ 8 ══════════════ -->
+<h2>8 · Services — Scoped وSingleton وTransient</h2>
+
+<table>
+  <thead><tr><th style="width:18%">النوع</th><th style="width:26%">نسخة واحدة لكل...</th><th>يعني إيه</th></tr></thead>
+  <tbody>
+    <tr><td><code>Transient</code></td><td>كل مرة تطلبها</td><td>حاجة خفيفة عديمة الحالة</td></tr>
+    <tr><td><code>Scoped</code></td><td>كل HTTP request</td><td>الخدمات اللي بتستخدم الداتابيز</td></tr>
+    <tr><td><code>Singleton</code></td><td>كل التطبيق — طول عمره</td><td>ذاكرة تخزين مش بتتغير</td></tr>
+  </tbody>
+</table>
+
+<h3>كل خدمة عندنا وليه</h3>
+
+<table>
+  <thead><tr><th style="width:28%">الخدمة</th><th style="width:16%">نوعها</th><th>ليه</th></tr></thead>
+  <tbody>
+    <tr><td><code>AppDbContext</code></td><td><strong>Scoped</strong></td><td>داخل طلب واحد — مش بنشاركها بين طلبات</td></tr>
+    <tr><td><code>FileStorageService</code></td><td><strong>Scoped</strong></td><td>بتستخدم <code>IWebHostEnvironment</code> اللي متغير لكل طلب</td></tr>
+    <tr><td><code>IConfiguration</code></td><td><strong>Singleton</strong></td><td>الإعدادات ثابتة طول عمر التطبيق</td></tr>
+    <tr><td><code>ILogger</code></td><td><strong>Singleton</strong></td><td>بيستخدم thread-safe وقابل للمشاركة</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>لو استخدمت DbContext كـ Singleton:</strong> كل الطلبات هتشارك نفس
+  الـ connection — وده خطر جدًا. ممكن واحد يطلب حاجة يشوف داتا تانية،
+  وكمان الـ memory بتتكبر لأنها مش بتتقفل.
+</div>
+
+<!-- ══════════════ 9 ══════════════ -->
+<h2>9 · Identity — نظام الدخول</h2>
+
+<table>
+  <thead><tr><th style="width:34%">الحاجة</th><th>بتعمل إيه</th></tr></thead>
+  <tbody>
+    <tr><td>تسجيل / دخول / خروج</td><td>كامل في الـ Framework</td></tr>
+    <tr><td>الأدوار <code>Admin</code> · <code>Instructor</code> · <code>Student</code></td><td>مدمجة وبتتحقق في الـ Controller</td></tr>
+    <tr><td>قفل بعد 5 محاولات</td><td>حماية من Brute Force</td></tr>
+    <tr><td>تشفير الباسو</td><td>PBKDF2 + Salt، متخزّن في <code>PasswordHash</code></td></tr>
+    <tr><td>حماية الـ Cookie</td><td>مشفّر ومعلّم <code>HttpOnly</code></td></tr>
+  </tbody>
+</table>
+
+<h3>ليه مانكتبش نظام تسجيل الدخول بنفسنا؟</h3>
+
+<table>
+  <thead><tr><th style="width:36%">لو كتبناه بإيدينا</th><th>Identity</th></tr></thead>
+  <tbody>
+    <tr><td>هنكتب تشفير الباسو من الصفر (سهل نغلط)</td><td>PBKDF2 محترف ومُختبَر</td></tr>
+    <tr><td>هننسى حماية CSRF أو الـ cookie</td><td>كلها متعملة</td></tr>
+    <tr><td>هنعاني في الأدوار والصلاحيات</td><td>جاهزة</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>ليه عملنا <code>ApplicationUser</code> جديد؟</strong><br>
+  عشان نضيف حقل <code>FullName</code> اللي <code>IdentityUser</code> الأصلي مش فيه.
+  التوريث من <code>IdentityUser</code> بيخلينا نضيف حقولنا الخاصة من غير ما نلمس
+  أي حاجة في مكتبة <code>Microsoft</code>.
+</div>
+
+<!-- ══════════════ 10 ══════════════ -->
+<h2>10 · الـ Middleware بالترتيب</h2>
+
+<p>كل طلب بيعدّي على سلسلة من الطبقات، بالترتيب ده بالظبط:</p>
+
+<table>
+  <thead><tr><th style="width:6%" class="c">#</th><th style="width:30%">Middleware</th><th style="width:28%">بيعمل إيه</th><th>لو شيلته؟</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td><code>UseExceptionHandler</code></td><td>أي خطأ غير متوقع = صفحة خطأ</td><td>الصفحة البيضاء ترجع تاني</td></tr>
+    <tr><td class="c">2</td><td>logging middleware</td><td>يسجّل كل خطأ في الـ log</td><td>هتشوف صفحة خطأ مش هتعرف السبب</td></tr>
+    <tr><td class="c">3</td><td><code>DatabaseErrorMiddleware</code></td><td>أخطاء الداتابيز = صفحة عربية 503</td><td>error 500 أبيض</td></tr>
+    <tr><td class="c">4</td><td><code>UseHttpsRedirection</code></td><td>http → https</td><td>الموقع مش هيشتغل بـ HTTPS</td></tr>
+    <tr><td class="c">5</td><td><code>UseStatusCodePages</code></td><td>404 / 403 / 500 = صفحة عربية</td><td>صفحات خطأ إنجليزية</td></tr>
+    <tr><td class="c">6</td><td><code>UseStaticFiles</code></td><td>CSS / JS / الصور / الملفات</td><td>الصفحة هتظهر من غير تصميم</td></tr>
+    <tr><td class="c">7</td><td><code>UseRouting</code></td><td>يحدد الـ Controller من المسار</td><td>مفيش Route = مفيش صفحات</td></tr>
+    <tr><td class="c">8</td><td><code>UseAuthentication</code></td><td>مين إنت</td><td>كل الناس تتشوف كزائر</td></tr>
+    <tr><td class="c">9</td><td><code>UseAuthorization</code></td><td>مسموح لك ولا لأ</td><td>أي حد يقدر يدخل أي حاجة</td></tr>
+    <tr><td class="c">10</td><td><code>MapControllerRoute</code></td><td>{controller}/{action}/{id?}</td><td>مفيش ربط بين المسار والكود</td></tr>
+  </tbody>
+</table>
+
+<div class="bad">
+  <strong>لو عكستهم؟</strong> لو <code>UseAuthorization</code> قبل
+  <code>UseAuthentication</code> — كل مستخدم هيتشاف مجهول والمصادقة هتفشل.
+</div>
+
+<div class="why">
+  <strong>ليه الترتيب مهم؟</strong> <code>UseStaticFiles</code> لازم يكون
+  <strong>قبل</strong> <code>UseRouting</code> — عشان الملفات اللي بتترفع
+  وقت التشغيل تتخدم صح.
+</div>
+
+<!-- ══════════════ 11 ══════════════ -->
+<h2>11 · الموديلات — طبقة البيانات</h2>
+
+<h3>ApplicationUser</h3>
+<p>
+بيمثل <code>AspNetUsers</code> وهو أساس الدخول. بيرث من <code>IdentityUser</code>
+وزوّدنا <code>FullName</code>.
+</p>
+
+<h3>Student — الطالب</h3>
+
+<table>
+  <thead><tr><th style="width:22%">الحقل</th><th style="width:14%">النوع</th><th>ليه</th></tr></thead>
+  <tbody>
+    <tr><td><code>FullName</code></td><td>string</td><td>اسم الطالب</td></tr>
+    <tr><td><code>PhoneNumber</code></td><td>string</td><td>للتواصل</td></tr>
+    <tr><td><code>University</code></td><td>string?</td><td>مش مطلوب — طالب ممكن يكون من كذا مكان</td></tr>
+    <tr><td><code>CourseId</code></td><td>int</td><td>الكورس الأساسي اللي سجّل منه</td></tr>
+    <tr><td><code>UserId</code></td><td>string?</td><td>مربوط بالحساب — <code>?</code> عشان ممكن يفضل بعد حذف الحساب</td></tr>
+  </tbody>
+</table>
+
+<h3>Instructor — المحاضر</h3>
+<p>
+زي الطالب تقريبًا، لكن بدل <code>CourseId</code> فيه
+<code>DepartmentId</code> + <code>Bio</code> + <code>ImagePath</code>.
+</p>
+
+<h3>Course — الكورس</h3>
+<p>
+<code>Title</code> &middot; <code>Description</code> &middot; <code>TotalHours</code> &middot;
+<code>ThumbnailPath</code> &middot; <code>InstructorId</code>
+</p>
+
+<div class="note">
+  <strong>ليه <code>ThumbnailPath</code> مش الملف نفسه؟</strong>
+  الداتابيز بتخزّن <strong>اسم الملف</strong> بس. الملف نفسه بيتحفظ على القرص
+  في مجلد. تخزين ملف في الداتابيز بيبطّئها جدًا.
+</div>
+
+<h3>Assignment و Submission</h3>
+<p>
+<code>Assignment</code>: عنوان، تفاصيل، موعد، درجة، ملف PDF، كورس.
+<br>
+<code>Submission</code>: ملف حل، وقت تسليم، درجة، تعليق، طالب، واجب.
+</p>
+
+<!-- ══════════════ 12 ══════════════ -->
+<h2>12 · قواعد الحذف في الداتابيز</h2>
+
+<table>
+  <thead><tr><th style="width:32%">العلاقة</th><th style="width:16%">السلوك</th><th>يعني إيه بالبلدي</th></tr></thead>
+  <tbody>
+    <tr><td><code>Course</code> → <code>Student</code></td><td><strong>Restrict</strong></td><td>مش مسموح تمسح كورس فيه طلاب</td></tr>
+    <tr><td><code>Course</code> → <code>Assignment</code></td><td><strong>Cascade</strong></td><td>مسحت الكورس = تتمسح كل واجباته</td></tr>
+    <tr><td><code>Course</code> → <code>Instructor</code></td><td><strong>Restrict</strong></td><td>مش مسموح تمسح محاضر عنده كورسات</td></tr>
+    <tr><td><code>Assignment</code> → <code>Submission</code></td><td><strong>Cascade</strong></td><td>مسحت الواجب = تتمسح تسليماته</td></tr>
+    <tr><td><code>Student</code> → <code>Submission</code></td><td><strong>Restrict</strong></td><td>مش مسموح تمسح طالب عنده تسليمات</td></tr>
+    <tr><td><code>Instructor</code> → <code>User</code></td><td><strong>SetNull</strong></td><td>حذف الحساب يسيبه محاضر من غير حساب</td></tr>
+    <tr><td><code>Student</code> → <code>User</code></td><td><strong>SetNull</strong></td><td>نفس الحاجة</td></tr>
+    <tr><td><code>Instructor</code> → <code>Department</code></td><td><strong>SetNull</strong></td><td>حذف القسم يسيبه من غير قسم</td></tr>
+    <tr><td><code>Enrollment</code> → <code>Student</code></td><td><strong>Cascade</strong></td><td>حذف الطالب يتمسح تسجيلاته</td></tr>
+    <tr><td><code>Enrollment</code> → <code>Course</code></td><td><strong>Cascade</strong></td><td>حذف الكورس يتمسح تسجيلاته</td></tr>
+  </tbody>
+</table>
+
+<h3>ليه Restrict مش Cascade في الأماكن دي؟</h3>
+
+<div class="bad">
+  <strong>لو خليتها Cascade:</strong> مسحت كورس فيه 300 طالب —
+  هيتطرد 300 طالب من غير تسجيل ومش هتعرف. ومسحت المحاضر = كورساته تختفي.
+  <br>ده مش Cleanup — ده فقدان بيانات.
+</div>
+
+<div class="why">
+  <strong>Restrict:</strong> الداتابيز بترفض العملية وترجّع خطأ —
+  وبعدين البرنامج بيقول للمستخدم «لا يمكن حذف الكورس لأنه فيه X طالب».
+</div>
+
+<h3>قواعد إضافية</h3>
+
+<table>
+  <thead><tr><th style="width:44%">القاعدة</th><th>ليه</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>unique (StudentId, CourseId)</code> في <code>Enrollments</code></td>
+      <td>ماينفعش نفس الطالب يتسجل في نفس الكورس مرتين</td>
+    </tr>
+    <tr>
+      <td><code>unique filtered (UserId)</code> على <code>Students</code> و<code>Instructors</code></td>
+      <td>حساب واحد = سجل واحد. الفلتر <code>IS NOT NULL</code> عشان null متكرر مسموح</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══════════════ 13 ══════════════ -->
+<h2>13 · Migrations — تاريخ الداتابيز</h2>
+
+<table>
+  <thead><tr><th style="width:34%">الحاجة</th><th>يعني إيه</th></tr></thead>
+  <tbody>
+    <tr><td><code>Migration</code></td><td>ملف C# فيه التغييرات على الجداول</td></tr>
+    <tr><td><code>Snapshot</code></td><td>نسخة من شكل الداتابيز الحالي</td></tr>
+    <tr><td><code>Designer.cs</code></td><td>نسخة مفصّلة للـ Migration</td></tr>
+    <tr><td><code>__EFMigrationsHistory</code></td><td>جدول بيتتبع أنهي Migration اتطبقت</td></tr>
+  </tbody>
+</table>
+
+<h3>عندنا 3 Migrations</h3>
+
+<table>
+  <thead><tr><th style="width:48%">الاسم</th><th>بتعمل إيه</th></tr></thead>
+  <tbody>
+    <tr><td><code>InitialCreate</code></td><td>كل الجداول الأساسية + Indexes</td></tr>
+    <tr><td><code>ConfigureRelationshipsAndUniqueUserLink</code></td><td>إصلاح العلاقات + Unique على UserId</td></tr>
+    <tr><td><code>AddDepartmentsAndEnrollments</code></td><td>إضافة جدولين: الأقسام والتسجيلات</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>ملفات Migrations مولّدة تلقائيًا — متعدّلهاش بإيدك.</strong>
+  لو عدّلتها، الـ Snapshot مش هيفهم التغيير، والـ Migration الجاي هيبوّظ كل حاجة.
+</div>
+
+<div class="note">
+  <strong>ليه مش عايزين <code>EnsureCreated</code>؟</strong> لأنها بتعمل الجداول
+  مرة واحدة بس ومش بتعرف تعمل تحديثات بعد كده. الـ Migrations بتعرف.
+</div>
+
+<h3>التطبيق التلقائي عند التشغيل</h3>
+<pre><code>await context.Database.MigrateAsync();</code></pre>
+<p>أي Migration ناقصة بتتطبّق لوحدها عند بدء التشغيل — عشان ما ننساش.</p>
+
+<!-- ══════════════ 14 ══════════════ -->
+<h2>14 · الـ Controllers — منطق كل شاشة</h2>
+
+<table>
+  <thead><tr><th style="width:24%">Controller</th><th style="width:18%">الصلاحية</th><th>بيعمل إيه</th></tr></thead>
+  <tbody>
+    <tr><td><code>Account</code></td><td>الكل</td><td>تسجيل &middot; دخول &middot; خروج &middot; بياناتي &middot; تغيير باسو</td></tr>
+    <tr><td><code>Admin</code></td><td>Admin</td><td>المستخدمين &middot; إضافة/حذف أدمن &middot; حذف طالب</td></tr>
+    <tr><td><code>Departments</code></td><td>Admin</td><td>إضافة/تعديل/حذف قسم (ممنوع لو فيه محاضرين)</td></tr>
+    <tr><td><code>Instructors</code></td><td>Admin</td><td>إضافة محاضر + حساب &middot; تعديل &middot; صورة &middot; حذف</td></tr>
+    <tr><td><code>Courses</code></td><td>Admin للكتابة<br>الكل للقراءة</td><td>إضافة/تعديل/حذف &middot; صورة غلاف &middot; عرض حسب الدور</td></tr>
+    <tr><td><code>Students</code></td><td>Admin</td><td>قائمة &middot; ملف &middot; تعديل &middot; تحويل كورس</td></tr>
+    <tr><td><code>Enrollments</code></td><td>Admin</td><td>كل التسجيلات &middot; تسجيل في كورس &middot; إلغاء</td></tr>
+    <tr><td><code>Assignments</code></td><td>Instructor &middot; Admin</td><td>إنشاء واجب &middot; التفاصيل</td></tr>
+    <tr><td><code>Submissions</code></td><td>حسب الـ action</td><td>رفع حل &middot; تصحيح &middot; تسليماتي</td></tr>
+    <tr><td><code>Home</code></td><td>الكل</td><td>الرئيسية &middot; صفحات الأخطاء</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>[Authorize] على الكل:</strong> كل controller محمي.
+  اللي مفتوح <code>Account/Login</code> و<code>Register</code> و<code>Home</code> بس.
+</div>
+
+<!-- ══════════════ 15 ══════════════ -->
+<h2>15 · ViewModels — ليه مش بنبعت الـ Model</h2>
+
+<div class="bad">
+  <strong>لو بعتنا الـ Model للـ View:</strong> المستخدم يقدر يعدّل حقول ما ينفعش
+  تتعدّل زي <code>Id</code> و <code>UserId</code> — ده Mass Assignment Attack.
+</div>
+
+<table>
+  <thead><tr><th style="width:24%">Model</th><th style="width:24%">ViewModel</th><th>ليه مختلفين</th></tr></thead>
+  <tbody>
+    <tr><td>جدول في الداتابيز</td><td>شكل البيانات في الشاشة</td><td>مش كل حاجة في الجدول بتظهر</td></tr>
+    <tr><td>فيه كل الأعمدة</td><td>فيه اللي محتاجه الشاشة بس</td><td>الحقول اللي مش في الفورم محدودة</td></tr>
+    <tr><td>مش بيتغير لو الشاشة اتغيرت</td><td>بيتغير مع الشاشة</td><td>فصل الطبقات</td></tr>
+  </tbody>
+</table>
+
+<h3>مثال: CourseFormViewModel</h3>
+<p>
+فيه <code>ThumbnailFile</code> من نوع <code>IFormFile</code> — ده الملف
+اللي المستخدم بيرفعه. الفورم فيها حقل من نوع <code>file</code>،
+والـ ViewModel بتستقبله. الـ Model مفيهوش حاجة اسمها كده —
+فيه <code>ThumbnailPath</code> بس (اسم الملف بعد الحفظ).
+</p>
+
+<div class="why">
+  <strong>ملف اللي المستخدم بيرفعه مش بيتخزن في الداتابيز.</strong>
+  بيتحفظ على القرص، والـ DB تخزّن الاسم بس.
+</div>
+
+<!-- ══════════════ 16 ══════════════ -->
+<h2>16 · الـ Views — طبقة العرض</h2>
+
+<table>
+  <thead><tr><th style="width:32%">الملف</th><th>وظيفته</th></tr></thead>
+  <tbody>
+    <tr><td><code>_Layout.cshtml</code></td><td>الهيكل الموحّد: Navbar &middot; footer &middot; رسائل النجاح</td></tr>
+    <tr><td><code>_ViewImports.cshtml</code></td><td>using + Tag Helpers لكل الصفحات</td></tr>
+    <tr><td><code>_ViewStart.cshtml</code></td><td>يختار Layout لكل الصفحات</td></tr>
+    <tr><td><code>_ValidationScriptsPartial</code></td><td>سكريبتات التحقق من الفورم</td></tr>
+  </tbody>
+</table>
+
+<h3>Tag Helpers — بنكتب HTML مش C#</h3>
+
+<pre><code>&lt;a asp-action="Edit" asp-route-id="@course.Id"&gt;تعديل&lt;/a&gt;
+&lt;form asp-action="Delete" asp-route-id="@course.Id"&gt;&lt;/form&gt;</code></pre>
+
+<p>
+بدل ما نكتب الـ URL بإيدينا — لو غيّرنا اسم الـ action، الرابط بيمشي معاه.
+</p>
+
+<h3>الـ RTL</h3>
+<p>
+بنستخدم <code>dir="rtl"</code> + خصائص الاتجاه (في الـ CSS
+بنستخدم <code>margin-inline-start</code> بدل <code>margin-left</code>).
+كده التصميم بيتقلب صح لو اللغة اتغيرت.
+</p>
+
+<!-- ══════════════ 17 ══════════════ -->
+<h2>17 · حماية الملفات المرفوعة</h2>
+
+<p><code>FileStorageService</code> بيعمل 3 فحوصات:</p>
+
+<table>
+  <thead><tr><th style="width:18%">الفحص</th><th style="width:28%">بيتحقق من</th><th>لو الفشل</th></tr></thead>
+  <tbody>
+    <tr><td><strong>الامتداد</strong></td><td>jpg &middot; jpeg &middot; png &middot; webp &middot; pdf &middot; zip &middot; rar</td><td>رفض بـ «النوع مش مسموح»</td></tr>
+    <tr><td><strong>الحجم</strong></td><td>صور 2MB &middot; مرفقات 10MB &middot; حلول 20MB</td><td>رفض بـ «الملف كبير»</td></tr>
+    <tr><td><strong>البصمة</strong></td><td>أول بايتات الملف</td><td>رفض بـ «الملف مش نوعه»</td></tr>
+  </tbody>
+</table>
+
+<h3>البصمة (Magic Bytes) — الحاجة المهمة</h3>
+
+<pre><code>PNG  = 89 50 4E 47 0D 0A 1A 0A
+JPEG = FF D8 FF
+PDF  = %PDF-
+ZIP  = 50 4B 03 04
+RAR  = 52 61 72 21 1A 07</code></pre>
+
+<div class="bad">
+  <strong>الخطر:</strong> حد يسمّي فيروس <code>photo.jpg</code>. الامتداد صح،
+  الحجم صح — بس المحتوى تنفيذي. البصمة بتكشف ده.
+</div>
+
+<h3>اسم الملف</h3>
+<div class="why">
+  <strong>دائمًا <code>Guid</code> مش اسم المستخدم.</strong> لو استخدمنا اسمه،
+  طالب يرفع <code>photo.jpg</code> هيطمس على صورة طالب تاني. والـ
+  <code>Guid</code> كمان بيمنع <strong>Path Traversal</strong>.
+</div>
+
+<h3>حماية الـ Path Traversal</h3>
+<pre><code>fullPath.StartsWith(root + separator)</code></pre>
+<p>
+لو حد بعت اسم ملف فيه <code>../../appsettings.json</code> — بنتأكد إن
+المسار النهائي جوّ الـ root بس. حتى لو حاول.
+</p>
+
+<!-- ══════════════ 18 ══════════════ -->
+<h2>18 · الحماية — كل هجوم وردّنا عليه</h2>
+
+<table>
+  <thead><tr><th style="width:22%">الهجوم</th><th style="width:34%">إيه بيحصل</th><th>الردّ</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>CSRF</strong></td>
+      <td>موقع تاني يبعتلك فورم بتحذف حاجة وانت مش واخد بالك</td>
+      <td><code>[ValidateAntiForgeryToken]</code> + <code>@Html.AntiForgeryToken()</code></td>
+    </tr>
+    <tr>
+      <td><strong>XSS</strong></td>
+      <td>حد يكتب <code>&lt;script&gt;</code> في التعليقات</td>
+      <td>Razor بيعمل encode لكل حاجة <code>@</code></td>
+    </tr>
+    <tr>
+      <td><strong>SQL Injection</strong></td>
+      <td>حد يكتب <code>' OR 1=1 --</code> في البحث</td>
+      <td>EF Core بيستخدم <strong>Parameterized Queries</strong> تلقائيًا</td>
+    </tr>
+    <tr>
+      <td><strong>Brute Force</strong></td>
+      <td>محاولات باسو كتير</td>
+      <td>قفل 5 دقايق بعد 5 محاولات</td>
+    </tr>
+    <tr>
+      <td><strong>Mass Assignment</strong></td>
+      <td>حد يبعت <code>UserId</code> في الفورم ويعمل نفسه حد تاني</td>
+      <td>ViewModel مش فيه الحقول دي</td>
+    </tr>
+    <tr>
+      <td><strong>Path Traversal</strong></td>
+      <td>حد يمسح ملف بـ <code>../../</code></td>
+      <td>فحص المسار النهائي</td>
+    </tr>
+    <tr>
+      <td><strong>File Upload</strong></td>
+      <td>حد يرفع فيروس باسم صورة</td>
+      <td>امتداد + حجم + بصمة بايتات</td>
+    </tr>
+    <tr>
+      <td><strong>Session Hijack</strong></td>
+      <td>حد ياخد الكوكي بتاعك</td>
+      <td>Cookie مشفّر + <code>HttpOnly</code> + <code>SameSite</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══════════════ 19 ══════════════ -->
+<h2>19 · الأخطاء اللي واجهتنا وحلّيناها</h2>
+
+<h3>1) البيانات التجريبية بترجع بعد المسح</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>مسحت «محاضر تجريبي» و«كورس تجريبي» — رجعوا تاني بعد إعادة التشغيل</td></tr>
+    <tr><td><strong>السبب</strong></td><td><code>DatabaseInitializer</code> كان بيزرع قسم + محاضر + كورس لو مفيش محاضرين</td></tr>
+    <tr><td><strong>الحل</strong></td><td>شلنا الزرع بالكامل. بيفضل الأدوار والأدمن بس</td></tr>
+  </tbody>
+</table>
+
+<h3>2) الصور بتترفع بس مش بتظهر</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>رفعت صورة للمحاضر — اتحفظت — بس 404</td></tr>
+    <tr><td><strong>السبب 1</strong></td><td><code>MapStaticAssets</code> بيقرا قائمة ملفات <strong>وقت الـ build</strong> — أي ملف جديد مش في القائمة</td></tr>
+    <tr><td><strong>السبب 2</strong></td><td><code>RootFolder</code> كان بيحفظ في <code>Uploads/</code> والصفحات بتقرا من <code>/images/</code></td></tr>
+    <tr><td><strong>الحل</strong></td><td><code>UseStaticFiles</code> (بيقرا القرص مع كل طلب) + شلنا <code>RootFolder</code></td></tr>
+  </tbody>
+</table>
+
+<h3>3) مفيش تعديل للمحاضر</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>ضفت محاضر وبعدين مش لاقي طريقة أعدّل بياناته أو أغيّر صورته</td></tr>
+    <tr><td><strong>السبب</strong></td><td><code>InstructorsController</code> كان فيه Index/Details/Create/Delete بس</td></tr>
+    <tr><td><strong>الحل</strong></td><td><code>Edit</code> + <code>RemoveImage</code> + ViewModel + View + زرار في القائمة</td></tr>
+  </tbody>
+</table>
+
+<h3>4) مفيش تعديل للطالب</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>الطالب سجّل بغلطة في الاسم ومش قادر يعدّلها</td></tr>
+    <tr><td><strong>السبب</strong></td><td><code>Register</code> بس. مفيش profile ولا edit</td></tr>
+    <tr><td><strong>الحل</strong></td><td><code>Account/Profile</code> للطالب + <code>Students/Edit</code> للأدمن</td></tr>
+  </tbody>
+</table>
+
+<h3>5) الطالب المسجل مش ظاهر في التسجيلات</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>«أحمد» سجّل في كورس — صفحة «كل التسجيلات» فاضية</td></tr>
+    <tr><td><strong>السبب</strong></td><td>الصفحة كانت بتقرا من <code>Enrollments</code> بس — والتسجيل الأساسي بيتحفظ في <code>Student.CourseId</code></td></tr>
+    <tr><td><strong>الحل</strong></td><td><code>EnrollmentRowViewModel</code> بيدمج المصدرين + منع التكرار</td></tr>
+  </tbody>
+</table>
+
+<h3>6) الجلسة بتضيع مع كل إعادة تشغيل</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>سجّلت دخول — الموقع عمل restart — طُردت</td></tr>
+    <tr><td><strong>السبب</strong></td><td>مفاتيح Data Protection بتتولّد من جديد</td></tr>
+    <tr><td><strong>الحل</strong></td><td><code>PersistKeysToFileSystem</code> في <code>App_Data/keys</code></td></tr>
+  </tbody>
+</table>
+
+<h3>7) صفحة الدخول بترجع 400</h3>
+<table>
+  <tbody>
+    <tr><td style="width:18%"><strong>الأعراض</strong></td><td>فتحت <code>/Account/Login</code> وانت مسجل دخول — 400</td></tr>
+    <tr><td><strong>السبب</strong></td><td>الصفحة بتعمل POST من غير Token</td></tr>
+    <tr><td><strong>الحل</strong></td><td>لو مسجل دخول — يحوّلك للكورسات بدل ما يفتح الفورم</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════ 20 ══════════════ -->
+<h2>20 · أسئلة ممكن تتسأ في المناقشة</h2>
+
+<div class="qa">
+  <div class="q">ليه استخدمت MVC مش Web API + React؟</div>
+  <div class="a">
+    لأن المشروع تعليمي وفريق صغير. MVC بيعطينا Backend + Frontend في مكان واحد،
+    من غير ما نحتاج فريقين ومشروعين. ولو احتجنا API في المستقبل، الـ Controllers
+    ممكن تتحوّل لـ API بسهولة.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إيه الفرق بين Model و ViewModel؟</div>
+  <div class="a">
+    <strong>Model</strong> = شكل الجدول في الداتابيز.<br>
+    <strong>ViewModel</strong> = شكل البيانات في الشاشة.
+    مثال: <code>CourseFormViewModel</code> فيه <code>ThumbnailFile</code>
+    (الملف اللي المستخدم رفعه) — وده مش موجود في الداتابيز.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">ليه <code>Restrict</code> مش <code>Cascade</code> في شوية أماكن؟</div>
+  <div class="a">
+    عشان ما نفقدش بيانات بالغلط. لو مسحت كورس فيه 300 طالب بـ Cascade،
+    كل تسجيلاتهم بتروح. Restrict بيرفض العملية، والبرنامج بيقول للمستخدم السبب.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إيه هو <code>Dependency Injection</code> وليه مستخدمه؟</div>
+  <div class="a">
+    بدل ما كل Controller يعمل <code>new AppDbContext()</code>، الـ Framework
+    بيحقنه من برّه. الفوايد: سهل نختبر (نحقن mock)، سهل نغيّر التنفيذ،
+    والـ DbContext بيتقفل تلقائيًا آخر كل طلب.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إزاي بتحمي الملفات اللي بتترفع؟</div>
+  <div class="a">
+    3 طبقات: <strong>الامتداد</strong> (لازم يكون في القائمة المسموحة)،
+    <strong>الحجم</strong> (مش أكبر من الحد)، و<strong>البصمة</strong>
+    (أول بايتات الملف لازم تطابق النوع الحقيقي). وبعدين بيتحفظ باسم
+    <code>Guid</code> عشوائي.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إيه الـ CSRF وبتحمي منه إزاي؟</div>
+  <div class="a">
+    CSRF = موقع تاني يبعتلك فورم بتحذف حاجة وانت مش واخد بالك.
+    الحماية: <code>[ValidateAntiForgeryToken]</code> على كل POST + توكّن
+    عشوائي مربوط بجلستك، والموقع التاني مش يعرفه.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">ليه <code>Scoped</code> للـ DbContext؟</div>
+  <div class="a">
+    عشان كل طلب HTTP له نسخة واحدة بس. لو <code>Singleton</code> —
+    كل الطلبات بتشارك نفس الـ connection والذاكرة بتتكبر ومش بتتقفل.
+    ولو <code>Transient</code> — نسخة جديدة لكل استخدام وده تعب زيادة.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إزاي بتتعامل مع الأخطاء؟</div>
+  <div class="a">
+    3 مستويات: (1) <strong>ModelState</strong> لأخطاء الإدخال،
+    (2) <strong>DatabaseErrorMiddleware</strong> لأخطاء الداتابيز (صفحة عربية 503)،
+    (3) <strong>UseExceptionHandler</strong> لأي استثناء تاني (صفحة خطأ).
+    وكل خطأ بيتسجل في اللوج.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إيه الـ Migrations وليه مستخدمينها؟</div>
+  <div class="a">
+    هي <strong>تاريخ التغييرات</strong> على الداتابيز. لما نعدّل موديل،
+    نعمل Migration فيها التغيير. التطبيق بيطبّقها تلقائيًا عند التشغيل.
+    كده كل نسخة من المشروع بتعرف تعمل الداتابيز بتاعتها.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">ليه مش بتخزن الملفات في الداتابيز؟</div>
+  <div class="a">
+    ملف 20MB في الداتابيز بيبطّئ كل استعلام. الـ backup بيبقى ضخم،
+    والـ memory بتتعب. أحسن حاجة: الملف على القرص، والداتابيز تخزن الاسم بس.
+  </div>
+</div>
+
+<div class="qa">
+  <div class="q">إزاي الموقع منشور؟</div>
+  <div class="a">
+    على <strong>MonsterASP.NET</strong>. الربط بالريبو على GitHub —
+    السيرفر بيعمل <code>dotnet publish</code> بنفسه (Git Deploy).
+    المتغيرات (نص الاتصال) في Environment Variables مش في الكود.
+    الشهادة من <strong>Let's Encrypt</strong>.
+  </div>
+</div>
+
+<!-- ══════════════ 21 ══════════════ -->
+<h2>21 · الملخص والجداول النهائية</h2>
+
+<h3>الملفات الجوهرية</h3>
+
+<table>
+  <thead><tr><th style="width:32%">الملف</th><th>وظيفته في جملة</th></tr></thead>
+  <tbody>
+    <tr><td><code>Program.cs</code></td><td>بيسجّل كل حاجة ويشغّل التطبيق</td></tr>
+    <tr><td><code>appsettings.json</code></td><td>الإعدادات الأساسية</td></tr>
+    <tr><td><code>appsettings.Development.json</code></td><td>نص الاتصال للتطوير</td></tr>
+    <tr><td><code>appsettings.Production.json</code></td><td>إعدادات الإنتاج</td></tr>
+    <tr><td><code>AppDbContext.cs</code></td><td>الجداول والعلاقات</td></tr>
+    <tr><td><code>DatabaseInitializer.cs</code></td><td>Migrations + الأدوار + الأدمن</td></tr>
+    <tr><td><code>Controllers/*</code></td><td>منطق كل شاشة</td></tr>
+    <tr><td><code>ViewModels/*</code></td><td>شكل البيانات في الشاشات</td></tr>
+    <tr><td><code>Views/*</code></td><td>شكل الصفحات</td></tr>
+    <tr><td><code>Services/FileStorageService.cs</code></td><td>حفظ وفحص الملفات</td></tr>
+    <tr><td><code>Middleware/DatabaseErrorMiddleware.cs</code></td><td>أخطاء الداتابيز</td></tr>
+  </tbody>
+</table>
+
+<h3>الأرقام في سطر</h3>
+
+<table>
+  <tbody>
+    <tr><td style="width:44%">Controllers</td><td><strong>10</strong></td></tr>
+    <tr><td>جداول أساسية</td><td><strong>7</strong></td></tr>
+    <tr><td>جداول Identity</td><td><strong>8</strong></td></tr>
+    <tr><td>إجمالي الجداول</td><td><strong>15</strong></td></tr>
+    <tr><td>ViewModels</td><td><strong>14</strong></td></tr>
+    <tr><td>Views</td><td><strong>37</strong></td></tr>
+    <tr><td>Migrations</td><td><strong>3</strong></td></tr>
+    <tr><td>الأدوار</td><td><strong>3</strong></td></tr>
+    <tr><td>Packages</td><td><strong>5</strong></td></tr>
+  </tbody>
+</table>
+
+<h3>حسابات الدخول</h3>
+
+<table>
+  <thead><tr><th style="width:20%">الدور</th><th style="width:44%">البريد</th><th>كلمة السر</th></tr></thead>
+  <tbody>
+    <tr><td>Admin</td><td><code>admin@edutrack.com</code></td><td><code>EduTrack@2026</code></td></tr>
+    <tr><td>Instructor</td><td><code>mahmoud.saleh@edutrack.com</code></td><td><code>Instructor@2026</code></td></tr>
+  </tbody>
+</table>
+
+<h3>ملخص المشروع في سطر</h3>
+
+<div class="why">
+  <strong>EduTrack</strong> منصة تعليمية بـ ASP.NET Core MVC 10، باستخدام
+  EF Core مع SQL Server 2025، وASP.NET Core Identity لـ 3 أدوار.
+  بتغطي دورة تعليمية كاملة: أقسام ← محاضرين ← كورسات ← تسجيل ← واجبات ←
+  تسليم ← تصحيح، بحماية على مستوى الكود والداتابيز،
+  ومنشورة على MonsterASP.NET بـ HTTPS.
+</div>
+
+</body>
+</html>
