@@ -4,7 +4,6 @@
     - هذا الملف يمثل الهيكل الموحد للمنصة (Navbar + Footer).
     - يستخدم User.Identity.IsAuthenticated لمعرفة هل المستخدم مسجل دخول أم لا.
     - يستخدم User.IsInRole("Admin" / "Instructor" / "Student") لإظهار الروابط حسب الصلاحية.
-    - يحتوي على زر سريع لتشغيل (Account/SetupSystem) لتهيئة الـ Roles وحساب الـ Admin أول مرة.
     ================================================================================
 *@
 <!DOCTYPE html>
@@ -125,11 +124,6 @@
                         }
                         else
                         {
-                            <li class="nav-item">
-                                <a class="btn btn-outline-warning btn-sm rounded-pill px-3" asp-controller="Account" asp-action="SetupSystem" title="اضغط هنا أول مرة لإنشاء الـ Roles وحساب الأدمِن">
-                                    <i class="bi bi-gear-wide-connected me-1"></i> تهيئة النظام (Setup)
-                                </a>
-                            </li>
                             <li class="nav-item">
                                 <a class="btn btn-outline-light btn-sm rounded-pill px-3" asp-controller="Account" asp-action="Login">
                                     <i class="bi bi-box-arrow-in-Left me-1"></i> دخول
