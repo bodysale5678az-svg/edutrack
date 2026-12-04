@@ -57,6 +57,7 @@ wwwroot/images/courses/*
 wwwroot/images/instructors/*
 !wwwroot/images/courses/.gitkeep
 !wwwroot/images/instructors/.gitkeep
+edutrack/App_Data/
 appsettings.*.local.json
 *.log
 
