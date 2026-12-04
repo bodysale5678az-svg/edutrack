@@ -35,11 +35,27 @@ namespace EduTrack.Data
             var adminEmails = DbSeeder.GetAdminEmails(configuration);
             var adminPassword = DbSeeder.GetDefaultAdminPassword(configuration);
 
+            if (string.IsNullOrWhiteSpace(adminPassword))
+            {
+                logger.LogWarning(
+                    "SeedAdmins:DefaultPassword غير مضبوط — لن يتم إنشاء حسابات أدمن جديدة. " +
+                    "الحسابات الموجودة مش بتتأثر. اضبط المتغير في بيئة النشر.");
+            }
+
             foreach (var email in adminEmails)
             {
                 var admin = await userManager.FindByEmailAsync(email);
                 if (admin == null)
                 {
+                    // من غير كلمة سر مضبوطة مفيش إنشاء — أحسن من حساب بكلمة سر معروفة.
+                    if (string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        logger.LogError(
+                            "لا يمكن إنشاء حساب الأدمن {Email}: SeedAdmins:DefaultPassword غير مضبوط.",
+                            email);
+                        continue;
+                    }
+
                     admin = new ApplicationUser
                     {
                         UserName = email,

@@ -12,9 +12,6 @@ namespace EduTrack.Services
         // إيميل الأدمن الافتراضي لما SeedAdmins ناقص
         private const string FallbackEmail = "admin@edutrack.com";
 
-        // كلمة سر احتياطية قوية — الحساب الموجود مش بتتغير كلمة سره
-        private const string FallbackPassword = "EduTrack@2026";
-
         /// <summary>
         /// إيميلات الأدمن النشطة. القائمة بتتقرأ من قسم SeedAdmins في appsettings.json،
         /// ولو القسم ناقص أو فاضي بنرجع لإيميل افتراضي واحد عشان النظام يفضل شغال.
@@ -40,13 +37,15 @@ namespace EduTrack.Services
         }
 
         /// <summary>
-        /// كلمة السر الافتراضية للحسابات الجديدة، من SeedAdmins:DefaultPassword.
+        /// كلمة سر حسابات الأدمن الجديدة، من SeedAdmins:DefaultPassword.
+        /// بترجع null لو الإعداد ناقص — مفيش قيمة احتياطية في الكود،
+        /// عشان أي نشر من غير المتغير ما يعملش حساب بكلمة سر معروفة.
         /// </summary>
-        public static string GetDefaultAdminPassword(IConfiguration configuration)
+        public static string? GetDefaultAdminPassword(IConfiguration configuration)
         {
             string? password = configuration[$"{SeedAdminOptions.SectionName}:DefaultPassword"];
 
-            return string.IsNullOrWhiteSpace(password) ? FallbackPassword : password;
+            return string.IsNullOrWhiteSpace(password) ? null : password;
         }
     }
 }
