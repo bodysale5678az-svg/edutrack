@@ -109,6 +109,12 @@ namespace EduTrack.Controllers
                 }
             }
 
+            // المحاضر لازم يكون موجود فعلاً — منع خطأ FK لو الـ Id اتبعت من برّه
+            if (!await _context.Instructors.AnyAsync(i => i.Id == model.InstructorId))
+            {
+                ModelState.AddModelError(nameof(model.InstructorId), "المحاضر المختار غير موجود.");
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.Instructors = new SelectList(
@@ -220,6 +226,11 @@ namespace EduTrack.Controllers
                 }
             }
 
+            if (!await _context.Instructors.AnyAsync(i => i.Id == model.InstructorId))
+            {
+                ModelState.AddModelError(nameof(model.InstructorId), "المحاضر المختار غير موجود.");
+            }
+
             if (!ModelState.IsValid)
             {
                 model.ExistingThumbnailPath = course.ThumbnailPath;
@@ -304,7 +315,42 @@ namespace EduTrack.Controllers
                 return NotFound();
             }
 
+            if (!await CanAccessCourseAsync(course))
+            {
+                return Forbid();
+            }
+
             return View(course);
+        }
+
+        // نفس فلترة صفحة الكورسات: الطالب/المحاضر مايشوفوش كورس مش بتاعهم
+        private async Task<bool> CanAccessCourseAsync(Course course)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                return true;
+            }
+
+            string? userId = _userManager.GetUserId(User);
+
+            if (User.IsInRole("Instructor"))
+            {
+                return await _context.Instructors
+                    .AnyAsync(i => i.UserId == userId && i.Id == course.InstructorId);
+            }
+
+            if (User.IsInRole("Student"))
+            {
+                var student = await _context.Students
+                    .FirstOrDefaultAsync(s => s.UserId == userId);
+
+                return student != null &&
+                    (student.CourseId == course.Id ||
+                     await _context.Enrollments.AnyAsync(e =>
+                         e.StudentId == student.Id && e.CourseId == course.Id));
+            }
+
+            return false;
         }
     }
 }

@@ -51,6 +51,11 @@ namespace EduTrack.Controllers
                 return RedirectToAction("Index", "Courses");
             }
 
+            if (!await CanManageCourseAsync(course.Id))
+            {
+                return Forbid();
+            }
+
             var model = new AssignmentViewModel
             {
                 CourseId = course.Id,
@@ -77,6 +82,11 @@ namespace EduTrack.Controllers
             {
                 TempData["Error"] = "الكورس المطلوب غير موجود (ممكن يكون اتحذف). اختار كورس تاني من القائمة.";
                 return RedirectToAction("Index", "Courses");
+            }
+
+            if (!await CanManageCourseAsync(course.Id))
+            {
+                return Forbid();
             }
 
             // التحقق من أن الملف بصيغة PDF حقيقية (مش امتداد .pdf بس)
@@ -146,6 +156,12 @@ namespace EduTrack.Controllers
                 return NotFound();
             }
 
+            // المحاضر يشوف تاسكات كورساته بس — الأدمن يشوف الكل
+            if (User.IsInRole("Instructor") && !await CanManageCourseAsync(assignment.CourseId))
+            {
+                return Forbid();
+            }
+
             // الطالب يقدر يفتح التاسكات بتاعة الكورسات المسجل فيها بس
             if (User.IsInRole("Student"))
             {
@@ -164,6 +180,57 @@ namespace EduTrack.Controllers
             }
 
             return View(assignment);
+        }
+
+        // ============================================================
+        // 5.4 حذف تاسك — POST (المحاضر صاحب الكورس أو الأدمن)
+        // ============================================================
+        [Authorize(Roles = "Instructor,Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var assignment = await _context.Assignments
+                .Include(a => a.Submissions)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (assignment == null)
+            {
+                return NotFound();
+            }
+
+            if (!await CanManageCourseAsync(assignment.CourseId))
+            {
+                return Forbid();
+            }
+
+            // ملفات الحل والشرح بتتشال من القرص قبل حذف السجلات
+            foreach (var submission in assignment.Submissions)
+            {
+                _files.Delete(submission.SolutionFilePath, _storage.SubmissionFolder);
+            }
+
+            _files.Delete(assignment.AttachmentFilePath, _storage.AssignmentFolder);
+
+            _context.Assignments.Remove(assignment);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"تم حذف التاسك ({assignment.Title}) نهائيًا.";
+            return RedirectToAction("Details", "Courses", new { id = assignment.CourseId });
+        }
+
+        // المحاضر يدير كورساته بس؛ الأدمن يدير كل حاجة
+        private async Task<bool> CanManageCourseAsync(int courseId)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                return true;
+            }
+
+            string? userId = _userManager.GetUserId(User);
+
+            return await _context.Courses.AnyAsync(c =>
+                c.Id == courseId && c.Instructor != null && c.Instructor.UserId == userId);
         }
     }
 }

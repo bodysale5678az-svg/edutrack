@@ -188,11 +188,17 @@ namespace EduTrack.Controllers
             var submission = await _context.Submissions
                 .Include(s => s.Student)
                 .Include(s => s.Assignment)
+                    .ThenInclude(a => a!.Course)
                 .FirstOrDefaultAsync(s => s.Id == id);
 
             if (submission == null)
             {
                 return NotFound();
+            }
+
+            if (!await CanManageAssignmentAsync(submission.Assignment))
+            {
+                return Forbid();
             }
 
             var model = new GradeSubmissionViewModel
@@ -223,11 +229,17 @@ namespace EduTrack.Controllers
             var submission = await _context.Submissions
                 .Include(s => s.Student)
                 .Include(s => s.Assignment)
+                    .ThenInclude(a => a!.Course)
                 .FirstOrDefaultAsync(s => s.Id == model.SubmissionId);
 
             if (submission == null)
             {
                 return NotFound();
+            }
+
+            if (!await CanManageAssignmentAsync(submission.Assignment))
+            {
+                return Forbid();
             }
 
             // التحقق من الدرجة ضد MaxDegree الحقيقي
@@ -284,6 +296,27 @@ namespace EduTrack.Controllers
                 .ToListAsync();
 
             return View(submissions);
+        }
+
+        // المحاضر يصحح تسليمات كورساته بس؛ الأدمن يصحح أي تسليم
+        private async Task<bool> CanManageAssignmentAsync(Assignment? assignment)
+        {
+            if (assignment == null)
+            {
+                return false;
+            }
+
+            if (User.IsInRole("Admin"))
+            {
+                return true;
+            }
+
+            string? userId = _userManager.GetUserId(User);
+
+            return await _context.Courses.AnyAsync(c =>
+                c.Id == assignment.CourseId &&
+                c.Instructor != null &&
+                c.Instructor.UserId == userId);
         }
 
         // الطالب مسجل في الكورس إما بكورس أساسي أو بتسجيل في جدول Enrollments
