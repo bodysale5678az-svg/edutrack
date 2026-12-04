@@ -192,7 +192,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // 5) نقطة تشخيص: بتقول هل قاعدة البيانات متاحة من غير ما تسرّب كلمة السر أو تفاصيل الاتصال
-app.MapGet("/health", async (AppDbContext db) =>
+app.MapGet("/health", async (AppDbContext db, ILogger<Program> logger) =>
 {
     try
     {
@@ -202,9 +202,10 @@ app.MapGet("/health", async (AppDbContext db) =>
             ? Results.Ok(new { status = "ok", database = "connected" })
             : Results.Json(new { status = "error", database = "unreachable" }, statusCode: 503);
     }
-    catch
+    catch (Exception ex)
     {
-        // التفاصيل الكاملة بتتسجل في اللوج، ورد المستخدم عام عشان ما نسرّبش بيانات الاتصال
+        // التفاصيل في اللوج، والرد عام عشان ما نسرّبش بيانات الاتصال
+        logger.LogError(ex, "فشل فحص حالة قاعدة البيانات من /health");
         return Results.Json(new { status = "error", database = "unreachable" }, statusCode: 503);
     }
 });
