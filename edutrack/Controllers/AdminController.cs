@@ -1,10 +1,13 @@
 using EduTrack.Data;
 using EduTrack.Models;
+using EduTrack.Models.Options;
+using EduTrack.Services;
 using EduTrack.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace EduTrack.Controllers
 {
@@ -16,12 +19,23 @@ namespace EduTrack.Controllers
     public class AdminController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly AppDbContext _context;
+        private readonly FileStorageService _files;
+        private readonly FileStorageOptions _storage;
 
-        public AdminController(UserManager<ApplicationUser> userManager, AppDbContext context)
+        public AdminController(
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            AppDbContext context,
+            FileStorageService files,
+            IOptions<FileStorageOptions> storage)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _context = context;
+            _files = files;
+            _storage = storage.Value;
         }
 
         // ============================================================
@@ -133,6 +147,19 @@ namespace EduTrack.Controllers
                 return RedirectToAction(nameof(Users));
             }
 
+            // الطلاب والمحاضرين ليهم مسارات حذف مخصصة بتنضف بياناتهم وملفاتهم
+            if (await _userManager.IsInRoleAsync(user, "Student"))
+            {
+                TempData["Error"] = "حساب الطالب بيتحذف من زرار «حذف حساب الطالب» عشان سجله وتسليماته تتشال معاه.";
+                return RedirectToAction(nameof(Users));
+            }
+
+            if (await _userManager.IsInRoleAsync(user, "Instructor"))
+            {
+                TempData["Error"] = "حساب المحاضر بيتحذف من صفحة إدارة المحاضرين عشان بياناته وصورته تتشال معاه.";
+                return RedirectToAction(nameof(Users));
+            }
+
             // الحماية النهائية: مايفضلش صفر أدمن — بس لما اللي بنحذفه يكون أدمن فعلاً
             if (await _userManager.IsInRoleAsync(user, "Admin"))
             {
@@ -187,6 +214,12 @@ namespace EduTrack.Controllers
             }
 
             // التسليمات معمول عليها Restrict في الـschema — لازم تتمسح الأول
+            // وملفات الحل بتتشال من القرص قبل حذف السجلات
+            foreach (var submission in student.Submissions)
+            {
+                _files.Delete(submission.SolutionFilePath, _storage.SubmissionFolder);
+            }
+
             if (student.Submissions.Count > 0)
             {
                 _context.Submissions.RemoveRange(student.Submissions);
@@ -242,11 +275,18 @@ namespace EduTrack.Controllers
             {
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    string message = error.Code == "PasswordMismatch"
+                        ? "كلمة المرور الحالية غير صحيحة."
+                        : error.Description;
+
+                    ModelState.AddModelError(string.Empty, message);
                 }
 
                 return View(model);
             }
+
+            // تحديث الكوكي عشان تغيير الباسورد ما يطردش الأدمن من الجلسة الحالية
+            await _signInManager.RefreshSignInAsync(user);
 
             TempData["Success"] = "تم تغيير كلمة المرور بنجاح.";
             return RedirectToAction(nameof(Users));

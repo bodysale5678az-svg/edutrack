@@ -77,12 +77,28 @@
                                     {
                                         <span class="text-muted small">-</span>
                                     }
-                                    else
+                                    else if (user.Role == "Student")
                                     {
                                         @* الطالب بياخد إجراء خاص يحذف الـStudent مع الحساب *@
-                                        var action = user.Role == "Student" ? "DeleteStudentAccount" : "DeleteAdmin";
-                                        <form asp-action="@action" asp-route-id="@user.Id" method="post" class="d-inline"
-                                              onsubmit="return confirm('متأكد إنك عايز تحذف الحساب (@user.Email)؟ الحذف نهائي.');">
+                                        <form asp-action="DeleteStudentAccount" asp-route-id="@user.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('متأكد إنك عايز تحذف حساب الطالب (@user.Email) مع بياناته وتسليماته؟ الحذف نهائي.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                <i class="bi bi-trash me-1"></i> حذف الحساب
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (user.Role == "Instructor")
+                                    {
+                                        @* حذف المحاضر من صفحته عشان الصورة والكورسات تتشال معاه *@
+                                        <a asp-controller="Instructors" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                            <i class="bi bi-person-badge me-1"></i> إدارة المحاضرين
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="DeleteAdmin" asp-route-id="@user.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('متأكد إنك عايز تحذف حساب الأدمن (@user.Email)؟ الحذف نهائي.');">
                                             @Html.AntiForgeryToken()
                                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
                                                 <i class="bi bi-trash me-1"></i> حذف
