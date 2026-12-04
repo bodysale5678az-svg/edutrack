@@ -35,13 +35,6 @@ namespace EduTrack.Data
             var adminEmails = DbSeeder.GetAdminEmails(configuration);
             var adminPassword = DbSeeder.GetDefaultAdminPassword(configuration);
 
-            if (string.IsNullOrWhiteSpace(adminPassword))
-            {
-                logger.LogWarning(
-                    "SeedAdmins:DefaultPassword غير مضبوط — لن يتم إنشاء حسابات أدمن جديدة. " +
-                    "الحسابات الموجودة مش بتتأثر. اضبط المتغير في بيئة النشر.");
-            }
-
             foreach (var email in adminEmails)
             {
                 var admin = await userManager.FindByEmailAsync(email);
